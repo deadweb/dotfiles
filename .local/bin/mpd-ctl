@@ -1,21 +1,4 @@
 #!/bin/sh
-# Скрипт для MPD, що виводить назву треку в нотифікації.
-cmd="$1"
-[ -z "$cmd" ] && exit 1
-
-mpc "$cmd" >/dev/null 2>&1
-
-if [ "$cmd" = "stop" ]; then
-    notify-send -a "MPD" -t 2000 "MPD" "Відтворення зупинено"
-    exit 0
-fi
-
-track=$(mpc -f "%artist% — %title%" current)
-[ -z "$track" ] && track=$(mpc current)
-status=$(mpc status | awk '/\[/ {print $1}')
-
-cat <<'EOF' > ~/.local/bin/mpd-ctl
-#!/bin/sh
 cmd="$1"
 [ -z "$cmd" ] && exit 1
 
@@ -30,5 +13,3 @@ track=$(mpc -f "%artist% — %title%" current)
 [ -z "$track" ] && track=$(mpc current)
 
 notify-send -a "MPD" -t 2500 "MPD" "$track"
-EOF
-chmod +x ~/.local/bin/mpd-ctl
