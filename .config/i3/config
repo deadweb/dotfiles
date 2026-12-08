@@ -122,11 +122,21 @@ bindsym XF86MonBrightnessUp exec --no-startup-id brillo -q -A 5
 ### Управлінн яскравістю клавіатури
 bindsym Ctrl+Space exec --no-startup-id sh -c 'cur=$(cat /sys/class/leds/tpacpi::kbd_backlight/brightness); next=$(( (cur + 1) % 3 )); brillo -k -s "tpacpi::kbd_backlight" -S $((next * 50))'
 
-### / Управління музичним плеером
-bindsym XF86AudioNext exec mpc next
-bindsym XF86AudioPlay exec mpc toggle
-bindsym XF86AudioPrev exec mpc prev
-bindsym XF86AudioStop exec mpc stop
+### Управління музичним плеером
+
+#### X220
+
+#bindsym XF86AudioNext exec mpc next
+#bindsym XF86AudioPlay exec mpc toggle
+#bindsym XF86AudioPrev exec mpc prev
+#bindsym XF86AudioStop exec mpc stop
+
+#### X280
+
+bindsym $mod+Right exec --no-startup-id ~/.local/bin/mpd-ctl next
+bindsym $mod+Left exec --no-startup-id ~/.local/bin/mpd-ctl prev
+bindsym $mod+Up exec --no-startup-id ~/.local/bin/mpd-ctl toggle
+bindsym $mod+Down exec --no-startup-id ~/.local/bin/mpd-ctl stop
 
 # start a terminal
 #bindsym Mod1+Return exec i3-sensible-terminal
