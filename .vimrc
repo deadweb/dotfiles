@@ -1,9 +1,13 @@
 set noswapfile
 set paste
 set clipboard=unnamedplus " Використовувати системний буфер за замовчуванням
+set autoindent
+set nosmartindent
 syntax on           " увімкнути підсвічування синтаксису
 set background=dark " якщо темна тема терміналу, або light для світлої
 colorscheme desert  " обрана колірна схема
+
+inoremap <C-S-V> <Esc>:let s:ie=&indentexpr \| let s:ai=&autoindent \| setlocal indentexpr= noautoindent<CR>"+pa:let &indentexpr=s:ie \| let &autoindent=s:ai<CR>a
 
 call plug#begin('~/.vim/plugged')
 
