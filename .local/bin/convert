@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+import sys
+from pathlib import Path
+from PIL import Image
+
+
+def normalize_ext(ext: str) -> str:
+    ext = ext.strip().lower().lstrip(".")
+    if ext in {"jpg", "jpeg"}:
+        return ".jpg"
+    return f".{ext}"
+
+
+def prompt_formats() -> tuple[str, str]:
+    while True:
+        src_ext = input("Який формат конвертуємо (наприклад, webp): ").strip()
+        if src_ext:
+            break
+        print("Формат не може бути порожнім.")
+
+    while True:
+        dst_ext = input("В який формат конвертуємо (наприклад, png): ").strip()
+        if dst_ext:
+            break
+        print("Цільовий формат не може бути порожнім.")
+
+    return src_ext, dst_ext
+
+
+def convert_files(src_ext: str, dst_ext: str, target_dir: Path) -> None:
+    if not target_dir.is_dir():
+        print(f"Помилка: папку не знайдено — {target_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    src_suffix = normalize_ext(src_ext)
+    dst_suffix = normalize_ext(dst_ext)
+
+    if src_suffix == dst_suffix:
+        print("Вихідний і цільовий формати збігаються. Нічого не зроблено.")
+        return
+
+    files = sorted(
+        p for p in target_dir.iterdir()
+        if p.is_file() and p.suffix.lower() == src_suffix
+    )
+
+    if not files:
+        print(f"Файлів з розширенням {src_suffix} у {target_dir} не знайдено.")
+        return
+
+    converted = 0
+    for src_path in files:
+        dst_path = src_path.with_suffix(dst_suffix)
+        try:
+            with Image.open(src_path) as img:
+                if dst_suffix == ".jpg" and img.mode in ("RGBA", "LA", "P"):
+                    img = img.convert("RGB")
+                img.save(dst_path)
+            src_path.unlink()
+            converted += 1
+            print(f"OK: {src_path.name} -> {dst_path.name} (оригінал видалено)")
+        except Exception as exc:
+            print(f"Помилка при конвертації {src_path.name}: {exc}", file=sys.stderr)
+
+    print(f"Готово. Конвертовано файлів: {converted}")
+
+
+def main() -> None:
+    args = sys.argv[1:]
+
+    if not args:
+        src_ext, dst_ext = prompt_formats()
+        target_dir = Path.cwd()
+    elif len(args) >= 3 and args[1].lower() in {"2", "to"}:
+        src_ext = args[0]
+        dst_ext = args[2]
+        target_dir = Path(args[3]).expanduser().resolve() if len(args) >= 4 else Path.cwd()
+    else:
+        print("Використання:")
+        print("  convert                        (інтерактивний запит форматів)")
+        print("  convert <from> 2 <to> [шлях]   (прямий виклик, наприклад: convert webp 2 png)")
+        sys.exit(1)
+
+    convert_files(src_ext, dst_ext, target_dir)
+
+
+if __name__ == "__main__":
+    main()

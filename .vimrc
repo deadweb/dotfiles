@@ -41,3 +41,20 @@ function! XTermPasteBegin()
   return ""
 endfunction
 
+
+if exists("&t_BE")
+  let &t_BE = "\e[?2004h"
+    let &t_BD = "\e[?2004l"
+      let &t_PS = "\e[200~"
+        let &t_PE = "\e[201~"
+	  inoremap <expr> <Char-0x1b>[200~ XTermPasteBegin()
+	    function! XTermPasteBegin()
+	        set paste
+		    return ""
+		      endfunction
+		        noremap <Char-0x1b>[200~ :set paste<CR>i
+			  vnoremap <Char-0x1b>[200~ <Esc>:set paste<CR>gv
+			    inoremap <Char-0x1b>[201~ <Esc>:set nopaste<CR>a
+			      vnoremap <Char-0x1b>[201~ <Esc>:set nopaste<CR>gv
+			        noremap <Char-0x1b>[201~ :set nopaste<CR>
+				endif
