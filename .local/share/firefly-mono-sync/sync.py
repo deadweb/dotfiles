@@ -87,7 +87,7 @@ def http_json(
     method: str = "GET",
     headers: dict[str, str] | None = None,
     payload: dict | None = None,
-    timeout: int = 90,
+    timeout: int = 25,
 ) -> tuple[int, dict | list]:
     req_headers = {"Accept": "application/json"}
     if headers:
@@ -114,9 +114,9 @@ def http_json_retry(
     method: str = "GET",
     headers: dict[str, str] | None = None,
     payload: dict | None = None,
-    timeout: int = 120,
+    timeout: int = 25,
     retries: int = 3,
-    backoff_sec: float = 3.0,
+    backoff_sec: float = 1.5,
 ) -> tuple[int, dict | list]:
     last_status = 0
     last_resp: dict | list = {"error": "Unknown error"}
@@ -261,7 +261,7 @@ def process_window(
     skip_directions: set[str],
     apply_rules: bool,
     is_older_backfill: bool,
-    ff_timeout: int = 120,
+    ff_timeout: int = 25,
 ) -> tuple[str, int, int]:
     from_str = fmt_ts(from_ts, tz)
     to_str = fmt_ts(to_ts, tz)
@@ -277,7 +277,7 @@ def process_window(
         headers=mono_headers,
         timeout=30,
         retries=2,
-        backoff_sec=5.0,
+        backoff_sec=3.0,
     )
     if status != 200 or not isinstance(statement, list):
         err_text = json.dumps(statement, ensure_ascii=False)
@@ -318,7 +318,7 @@ def process_window(
             payload=payload,
             timeout=ff_timeout,
             retries=3,
-            backoff_sec=3.0,
+            backoff_sec=1.5,
         )
         if 200 <= tx_status < 300:
             imported_set.add(tx_id)
@@ -355,7 +355,7 @@ def main() -> int:
     mono_token = os.environ.get("MONO_TOKEN", "").strip()
     ff_url = os.environ.get("FIREFLY_URL", "http://127.0.0.1:8080").strip().rstrip("/")
     ff_token = os.environ.get("FIREFLY_TOKEN", "").strip()
-    ff_timeout = max(int(os.environ.get("FIREFLY_TIMEOUT", "120")), 30)
+    ff_timeout = max(int(os.environ.get("FIREFLY_TIMEOUT", "25")), 10)
     tz_name = os.environ.get("TZ", "Europe/Kyiv").strip()
     tz = ZoneInfo(tz_name)
     history_since_ts = parse_history_since(os.environ.get("HISTORY_SINCE", ""), tz)
