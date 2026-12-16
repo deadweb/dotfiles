@@ -218,7 +218,7 @@ def build_firefly_payload(tx: dict, ff_account_id: str, apply_rules: bool = Fals
         split["destination_id"] = ff_account_id
 
     return {
-        "error_if_duplicate_hash": True,
+        "error_if_duplicate_hash": False,
         "apply_rules": apply_rules,
         "fire_webhooks": False,
         "transactions": [split],
@@ -276,8 +276,8 @@ def process_window(
         method="GET",
         headers=mono_headers,
         timeout=30,
-        retries=2,
-        backoff_sec=3.0,
+        retries=1,
+        backoff_sec=1.0,
     )
     if status != 200 or not isinstance(statement, list):
         err_text = json.dumps(statement, ensure_ascii=False)

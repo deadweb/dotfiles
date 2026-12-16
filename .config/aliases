@@ -38,7 +38,10 @@ alias uu='sudo apt update && sudo apt upgrade'
 alias vw='vim ~/Documents/wiki/index.md'
 alias yt='ytfzf'
 #alias ytda='yt-dlp --extract-audio --audio-format mp3 -ciw -o "%(title)s.%(ext)s" -v'
-alias ytda='yt-dlp --extract-audio --audio-format mp3 -ciw -o "%(title)s.%(ext)s" --extractor-args "youtube:player_client=android,ios" -v'
+alias ytda='noglob ytda_run'
+ytda_run() {
+  yt-dlp --extract-audio --audio-format mp3 -f "ba/b" -ciw -o "%(title)s.%(ext)s" --extractor-args "youtube:player_client=web,default" "$@"
+}
 alias ytdv='yt-dlp -f "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]"'
 #alias ytdv='yt-dlp "%(title)s.%(ext)s"'
 alias yts='i3-msg split h & i3-msg layout tabbed & ytfzf -c S'
